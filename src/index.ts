@@ -1,7 +1,10 @@
 import { registerCommand, runCommand } from "./commands.js"
+import { fetchFeed } from "./fetchFeed.js";
+import { handlerFetch } from "./fetchHandler.js";
 import { handlerLogin } from "./loginHandler.js";
 import { handlerRegister } from "./registerHandler.js";
 import { handlerReset } from "./restetHandler.js";
+import { handlerUsers } from "./usersHandler.js";
 async function main() {
     const args = process.argv.slice(2);
     const cmdName = args[0];
@@ -14,6 +17,8 @@ async function main() {
     registerCommand(commandsRegistry, "login", handlerLogin)
     registerCommand(commandsRegistry, "register", handlerRegister)
     registerCommand(commandsRegistry, "reset", handlerReset)
+    registerCommand(commandsRegistry, "users", handlerUsers)
+    registerCommand(commandsRegistry, "agg", handlerFetch)
 
     if (!args[0]) {
         console.log('That not enough arguments were provided.')
