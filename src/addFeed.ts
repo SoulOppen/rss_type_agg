@@ -1,23 +1,28 @@
 import { readConfig } from "./config";
+import { printFeedFollow } from "./followHandler";
 import { createFeed } from "./lib/db/queries/feeds";
+import { createFeedFollow } from "./lib/db/queries/feeds_follows";
 import { getUser } from "./lib/db/queries/users";
-import { printFeed } from "./lib/db/queries/utils";
-
-export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+import { printFeed, User } from "./lib/db/queries/utils";
+export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
     if (args.length !== 2) {
-        throw new Error(`usage: ${cmdName} <name> <url>`);
+        throw new Error(`usage: ${cmdName} <feed_name> <url>`);
     }
 
-    const config = readConfig();
-    if (!config.currentUserName) {
-        throw new Error("No current user configured. Please set a user first.");
+
+
+    const feedName = args[0];
+    const url = args[1];
+
+    const feed = await createFeed(feedName, url, user.id);
+    if (!feed) {
+        throw new Error(`Failed to create feed`);
     }
 
-    const user = await getUser(config.currentUserName);
-    if (!user) {
-        throw new Error(`User '${config.currentUserName}' not found in database.`);
-    }
+    const feedFollow = await createFeedFollow(user.id, feed.id);
 
-    const nFeed = await createFeed(args[0], args[1], user.id);
-    printFeed(nFeed, user)
+    printFeedFollow(user.name, feedFollow.feedName);
+
+    console.log("Feed created successfully:");
+    printFeed(feed, user);
 }
