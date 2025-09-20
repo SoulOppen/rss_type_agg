@@ -1,34 +1,61 @@
-import { readConfig } from "./config";
+import { Feed, getNextFeedToFetch, markFeedFetched } from "src/lib/db/queries/feeds";
+import { parseDuration } from "./lib/db/time";
 import { fetchFeed } from "./fetchFeed";
-import { printFeedFollow } from "./followHandler";
-import { createFeed } from "./lib/db/queries/feeds";
-import { createFeedFollow } from "./lib/db/queries/feeds_follows";
-import { getUser } from "./lib/db/queries/users";
-import { printFeed } from "./lib/db/queries/utils";
-export async function handlerFetch(cmdName: string, ...args: string[]) {
-    if (args.length !== 2) {
-        throw new Error(`usage: ${cmdName} <feed_name> <url>`);
+
+
+export async function handlerAgg(cmdName: string, ...args: string[]) {
+    if (args.length !== 1) {
+        throw new Error(`usage: ${cmdName} <time_between_reqs>`);
     }
 
-    const config = readConfig();
-    const user = await getUser(config.currentUserName);
-
-    if (!user) {
-        throw new Error(`User ${config.currentUserName} not found`);
+    const timeArg = args[0];
+    const timeBetweenRequests = parseDuration(timeArg);
+    if (!timeBetweenRequests) {
+        throw new Error(
+            `invalid duration: ${timeArg} — use format 1h 30m 15s or 3500ms`,
+        );
     }
 
-    const feedName = args[0];
-    const url = args[1];
+    console.log(`Collecting feeds every ${timeArg}...`);
 
-    const feed = await createFeed(feedName, url, user.id);
+    // run the first scrape immediately
+    scrapeFeeds().catch(handleError);
+
+    const interval = setInterval(() => {
+        scrapeFeeds().catch(handleError);
+    }, timeBetweenRequests);
+
+    await new Promise<void>((resolve) => {
+        process.on("SIGINT", () => {
+            console.log("Shutting down feed aggregator...");
+            clearInterval(interval);
+            resolve();
+        });
+    });
+}
+
+async function scrapeFeeds() {
+    const feed = await getNextFeedToFetch();
     if (!feed) {
-        throw new Error(`Failed to create feed`);
+        console.log(`No feeds to fetch.`);
+        return;
     }
+    console.log(`Found a feed to fetch!`);
+    scrapeFeed(feed);
+}
 
-    const feedFollow = await createFeedFollow(user.id, feed.id);
+async function scrapeFeed(feed: Feed) {
+    await markFeedFetched(feed.id);
 
-    printFeedFollow(user.name, feedFollow.feedName);
+    const feedData = await fetchFeed(feed.url);
 
-    console.log("Feed created successfully:");
-    printFeed(feed, user);
+    console.log(
+        `Feed ${feed.name} collected, ${feedData.channel.item.length} posts found`,
+    );
+}
+
+function handleError(err: unknown) {
+    console.error(
+        `Error scraping feeds: ${err instanceof Error ? err.message : err}`,
+    );
 }

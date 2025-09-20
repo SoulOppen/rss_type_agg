@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser'
-type RSSFeed = {
+export type RSSFeed = {
     channel: {
         title: string;
         link: string;
@@ -50,11 +50,13 @@ export async function fetchFeed(feedURL: string) {
         }
         ]
     }
-    let rObj = {
-        title,
-        link,
-        description,
-        item: items
+    let rObj: RSSFeed = {
+        channel: {
+            title,
+            link,
+            description,
+            item: items
+        }
     }
     return rObj
 }

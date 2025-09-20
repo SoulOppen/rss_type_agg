@@ -1,8 +1,8 @@
 import { handlerAddFeed } from "./addFeed.js";
 import { registerCommand, runCommand } from "./commands.js"
 import { handlerFeeds } from "./feeds.js";
-import { handlerFetch } from "./fetchHandler.js";
-import { handlerFollow, handlerListFeedFollows } from "./followHandler.js";
+import { handlerAgg } from "./fetchHandler.js";
+import { handlerFollow, handlerListFeedFollows, handlerUnfollow } from "./followHandler.js";
 import { handlerLogin } from "./loginHandler.js";
 import { middleware } from "./middle.js";
 import { handlerRegister } from "./registerHandler.js";
@@ -21,10 +21,11 @@ async function main() {
     registerCommand(commandsRegistry, "register", handlerRegister)
     registerCommand(commandsRegistry, "reset", handlerReset)
     registerCommand(commandsRegistry, "users", handlerUsers)
-    registerCommand(commandsRegistry, "agg", handlerFetch)
+    registerCommand(commandsRegistry, "agg", handlerAgg)
     registerCommand(commandsRegistry, "addfeed", middleware(handlerAddFeed))
     registerCommand(commandsRegistry, "feeds", handlerFeeds)
     registerCommand(commandsRegistry, "follow", middleware(handlerFollow));
+    registerCommand(commandsRegistry, "unfollow", middleware(handlerUnfollow));
     registerCommand(commandsRegistry, "following", middleware(handlerListFeedFollows));
     if (!args[0]) {
         console.log('That not enough arguments were provided.')

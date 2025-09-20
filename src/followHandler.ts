@@ -1,6 +1,7 @@
 import { getFeedByURL } from "src/lib/db/queries/feeds";
 import {
     createFeedFollow,
+    deleteFeedFollowsForUser,
     getFeedFollowsForUser,
 } from "./lib/db/queries/feeds_follows";
 import { readConfig } from "src/config";
@@ -48,4 +49,18 @@ export async function handlerListFeedFollows(_: string) {
 export function printFeedFollow(username: string, feedname: string) {
     console.log(`* User:          ${username}`);
     console.log(`* Feed:          ${feedname}`);
+}
+export async function handlerUnfollow(cmdName: string, user: User, ...args: string[]) {
+    if (args.length !== 1) {
+        throw new Error(`usage: ${cmdName} <feed_url>`);
+    }
+
+
+    const feedURL = args[0];
+    const feed = await getFeedByURL(feedURL);
+    if (!feed) {
+        throw new Error(`Feed not found: ${feedURL}`);
+    }
+    await deleteFeedFollowsForUser(user.id, feed.id)
+    console.log(`User ${user.name} unfollowed feed "${feed.name}" (${feed.url})`);
 }

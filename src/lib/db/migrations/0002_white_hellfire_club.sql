@@ -1,0 +1,1 @@
+ALTER TABLE "feed_follows" RENAME COLUMN "last_fetched_at" TO "last_fetch_at";

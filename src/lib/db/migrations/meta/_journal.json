@@ -8,6 +8,20 @@
       "when": 1758225429562,
       "tag": "0000_numerous_loki",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1758393860817,
+      "tag": "0001_flawless_robbie_robertson",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1758394734589,
+      "tag": "0002_white_hellfire_club",
+      "breakpoints": true
     }
   ]
 }
